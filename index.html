@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Clamp Generator</title>
+  <script src="script.js" defer></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center p-8">
+
+  <div class="w-full max-w-xl bg-gray-800 p-6 rounded-lg shadow-lg">
+    <h1 class="text-2xl font-bold mb-4 text-center">Clamp Generator</h1>
+
+    <!-- Dropdown -->
+    <label class="block mb-2 text-sm font-medium">Choose Generator</label>
+    <select id="generatorSelector" class="w-full mb-6 p-2 rounded bg-gray-700 text-white border border-gray-600">
+      <option value="">-- Select Generator --</option>
+      <option value="font">Font Size Clamp Generator</option>
+      <option value="width">Width Clamp Generator</option>
+      <option value="height">Height Clamp Generator</option>
+      <option value="gap">Gap Clamp Generator</option>
+      <option value="layout">Layout Spacing Clamp Generator</option>
+      <option value="padding">Padding Clamp Generator</option>
+      <option value="margin">Margin Clamp Generator</option>
+      <option value="borderRadius">Border Radius Clamp Generator</option>
+      <option value="custom">Custom Clamp Generator</option>
+    </select>
+
+    <!-- Dynamic Form Area -->
+    <div id="formArea"></div>
+  </div>
+
+  <script>
+const generatorConfigs = {
+  font: {
+    title: "Font Size Clamp Generator",
+    fields: [
+      { label: "Min Font Size (px)", placeholder: "e.g. 16", name: "minFont" },
+      { label: "Max Font Size (px)", placeholder: "e.g. 32", name: "maxFont" },
+      { label: "Viewport Min (px)", placeholder: "e.g. 430", name: "minViewport", default: 430 },
+      { label: "Viewport Max (px)", placeholder: "e.g. 1200", name: "maxViewport", default: 1200 }
+    ],
+    calcClamp: ({ minFont, maxFont, minViewport, maxViewport }) => {
+      const min = parseFloat(minFont);
+      const max = parseFloat(maxFont);
+      const minVW = parseFloat(minViewport);
+      const maxVW = parseFloat(maxViewport);
+
+      if ([min, max, minVW, maxVW].some(isNaN)) return "";
+
+      const slope = (max - min) / (maxVW - minVW) * 100;
+      const base = min - (slope * minVW) / 100;
+      return `clamp(${min}px, ${base.toFixed(2)}px + ${slope.toFixed(2)}vw, ${max}px)`;
+    }
+  },
+  width: {
+    title: "Width Clamp Generator",
+    fields: [
+      { label: "Min Width (px)", placeholder: "e.g. 300", name: "min" },
+      { label: "Max Width (px)", placeholder: "e.g. 1200", name: "max" }
+    ],
+    calcClamp: ({ min, max }) => {
+      const minPx = parseFloat(min);
+      const maxPx = parseFloat(max);
+      if ([minPx, maxPx].some(isNaN)) return "";
+      const slope = (maxPx - minPx) / (1200 - 430) * 100;
+      const base = minPx - (slope * 430) / 100;
+      return `clamp(${minPx}px, ${base.toFixed(2)}px + ${slope.toFixed(2)}vw, ${maxPx}px)`;
+    }
+  },
+  height: {
+    title: "Height Clamp Generator",
+    fields: [
+      { label: "Min Height (px)", placeholder: "e.g. 100", name: "min" },
+      { label: "Max Height (px)", placeholder: "e.g. 600", name: "max" }
+    ],
+    calcClamp: ({ min, max }) => {
+      const minPx = parseFloat(min);
+      const maxPx = parseFloat(max);
+      if ([minPx, maxPx].some(isNaN)) return "";
+      const slope = (maxPx - minPx) / (1200 - 430) * 100;
+      const base = minPx - (slope * 430) / 100;
+      return `clamp(${minPx}px, ${base.toFixed(2)}px + ${slope.toFixed(2)}vw, ${maxPx}px)`;
+    }
+  },
+  gap: {
+    title: "Gap Clamp Generator",
+    fields: [
+      { label: "Min Gap (px)", placeholder: "e.g. 8", name: "min" },
+      { label: "Max Gap (px)", placeholder: "e.g. 32", name: "max" }
+    ],
+    calcClamp: ({ min, max }) => {
+      const minPx = parseFloat(min);
+      const maxPx = parseFloat(max);
+      if ([minPx, maxPx].some(isNaN)) return "";
+      const slope = (maxPx - minPx) / (1200 - 430) * 100;
+      const base = minPx - (slope * 430) / 100;
+      return `clamp(${minPx}px, ${base.toFixed(2)}px + ${slope.toFixed(2)}vw, ${maxPx}px)`;
+    }
+  },
+  layout: {
+    title: "Layout Spacing Clamp Generator",
+    fields: [
+      { label: "Min Spacing (px)", placeholder: "e.g. 16", name: "min" },
+      { label: "Max Spacing (px)", placeholder: "e.g. 64", name: "max" }
+    ],
+    calcClamp: ({ min, max }) => {
+      const minPx = parseFloat(min);
+      const maxPx = parseFloat(max);
+      if ([minPx, maxPx].some(isNaN)) return "";
+      const slope = (maxPx - minPx) / (1200 - 430) * 100;
+      const base = minPx - (slope * 430) / 100;
+      return `clamp(${minPx}px, ${base.toFixed(2)}px + ${slope.toFixed(2)}vw, ${maxPx}px)`;
+    }
+  },
+  padding: {
+    title: "Padding Clamp Generator",
+    fields: [
+      { label: "Min Padding (px)", placeholder: "e.g. 8", name: "min" },
+      { label: "Max Padding (px)", placeholder: "e.g. 48", name: "max" }
+    ],
+    calcClamp: ({ min, max }) => {
+      const minPx = parseFloat(min);
+      const maxPx = parseFloat(max);
+      if ([minPx, maxPx].some(isNaN)) return "";
+      const slope = (maxPx - minPx) / (1200 - 430) * 100;
+      const base = minPx - (slope * 430) / 100;
+      return `clamp(${minPx}px, ${base.toFixed(2)}px + ${slope.toFixed(2)}vw, ${maxPx}px)`;
+    }
+  },
+  margin: {
+    title: "Margin Clamp Generator",
+    fields: [
+      { label: "Min Margin (px)", placeholder: "e.g. 8", name: "min" },
+      { label: "Max Margin (px)", placeholder: "e.g. 48", name: "max" }
+    ],
+    calcClamp: ({ min, max }) => {
+      const minPx = parseFloat(min);
+      const maxPx = parseFloat(max);
+      if ([minPx, maxPx].some(isNaN)) return "";
+      const slope = (maxPx - minPx) / (1200 - 430) * 100;
+      const base = minPx - (slope * 430) / 100;
+      return `clamp(${minPx}px, ${base.toFixed(2)}px + ${slope.toFixed(2)}vw, ${maxPx}px)`;
+    }
+  },
+  borderRadius: {
+  title: "Border Radius Clamp Generator",
+  fields: [
+    { label: "Min Border Radius (px)", placeholder: "e.g. 4", name: "min" },
+    { label: "Max Border Radius (px)", placeholder: "e.g. 24", name: "max" },
+    { label: "Viewport Min (px)", placeholder: "e.g. 320", name: "minViewport", default: 320 },
+    { label: "Viewport Max (px)", placeholder: "e.g. 1200", name: "maxViewport", default: 1200 }
+  ],
+  calcClamp: ({ min, max, minViewport, maxViewport }) => {
+    const minPx = parseFloat(min);
+    const maxPx = parseFloat(max);
+    const minVW = parseFloat(minViewport);
+    const maxVW = parseFloat(maxViewport);
+    if ([minPx, maxPx, minVW, maxVW].some(isNaN)) return "";
+    const slope = (maxPx - minPx) / (maxVW - minVW) * 100;
+    const base = minPx - (slope * minVW) / 100;
+    return `clamp(${minPx}px, ${base.toFixed(2)}px + ${slope.toFixed(2)}vw, ${maxPx}px)`;
+  }
+},
+  custom: {
+    title: "Custom Clamp Generator",
+    fields: [
+      { label: "Min Value (px)", placeholder: "e.g. 10", name: "min" },
+      { label: "Max Value (px)", placeholder: "e.g. 100", name: "max" },
+      { label: "Viewport Min (px)", placeholder: "e.g. 320", name: "minViewport", default: 320 },
+      { label: "Viewport Max (px)", placeholder: "e.g. 1920", name: "maxViewport", default: 1920 }
+    ],
+    calcClamp: ({ min, max, minViewport, maxViewport }) => {
+      const minPx = parseFloat(min);
+      const maxPx = parseFloat(max);
+      const minVW = parseFloat(minViewport);
+      const maxVW = parseFloat(maxViewport);
+      if ([minPx, maxPx, minVW, maxVW].some(isNaN)) return "";
+      const slope = (maxPx - minPx) / (maxVW - minVW) * 100;
+      const base = minPx - (slope * minVW) / 100;
+      return `clamp(${minPx}px, ${base.toFixed(2)}px + ${slope.toFixed(2)}vw, ${maxPx}px)`;
+    }
+  }
+};
+
+const generatorSelector = document.getElementById('generatorSelector');
+const formArea = document.getElementById('formArea');
+
+generatorSelector.addEventListener('change', (e) => {
+  const selected = e.target.value;
+  renderForm(selected);
+});
+
+function renderForm(key) {
+  const config = generatorConfigs[key];
+  if (!config) {
+    formArea.innerHTML = "";
+    return;
+  }
+
+  const fieldsHTML = config.fields.map(field => `
+    <div class="mb-4">
+      <label class="block text-sm mb-1">${field.label}</label>
+      <input 
+        type="number"
+        name="${field.name}"
+        placeholder="${field.placeholder}"
+        value="${field.default ?? ''}"
+        class="live-input w-full p-2 rounded bg-gray-700 text-white border border-gray-600"
+      />
+    </div>
+  `).join('');
+
+  formArea.innerHTML = `
+    <h2 class="text-xl font-semibold mb-4">${config.title}</h2>
+    ${fieldsHTML}
+    <div id="clampOutput" class="mt-4 p-4 bg-gray-700 text-sm rounded text-green-400 font-mono cursor-pointer" title="Click to copy"></div>
+  `;
+
+  // Listen for input changes and update clamp result
+  const inputs = formArea.querySelectorAll(".live-input");
+  inputs.forEach(input => {
+    input.addEventListener("input", () => updateClampOutput(config));
+  });
+
+  // Add click-to-copy functionality
+  const outputDiv = formArea.querySelector("#clampOutput");
+  outputDiv.addEventListener("click", () => {
+    const text = outputDiv.textContent;
+    if (text) {
+      navigator.clipboard.writeText(text);
+      outputDiv.classList.add("bg-green-800");
+      setTimeout(() => outputDiv.classList.remove("bg-green-800"), 400);
+    }
+  });
+
+  updateClampOutput(config);
+}
+
+function updateClampOutput(config) {
+  const inputs = formArea.querySelectorAll(".live-input");
+  const values = {};
+
+  inputs.forEach(input => {
+    values[input.name] = input.value;
+  });
+
+  const output = config.calcClamp(values);
+  const outputDiv = document.getElementById("clampOutput");
+  outputDiv.textContent = output ? output : "";
+}
+
+  </script>
+
+</body>
+</html>
